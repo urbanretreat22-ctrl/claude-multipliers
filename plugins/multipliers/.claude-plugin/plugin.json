@@ -1,0 +1,19 @@
+{
+  "name": "multipliers",
+  "description": "Two skills that force senior-engineer discipline on Claude: deepbuild for non-trivial implementation, deepresearch for non-trivial decisions.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Cory Middleton"
+  },
+  "homepage": "https://github.com/urbanretreat22-ctrl/claude-multipliers",
+  "repository": "https://github.com/urbanretreat22-ctrl/claude-multipliers",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "deep-research",
+    "deep-build",
+    "discipline",
+    "workflows",
+    "senior-engineer"
+  ]
+}

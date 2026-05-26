@@ -1,13 +1,15 @@
 # Claude Multipliers
 
-Custom skills for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) that layer on top of [Superpowers](https://github.com/anthropics/claude-plugins-official) and [Context7](https://github.com/anthropics/claude-plugins-official) to push Claude from "fluent chatbot" toward "senior engineer who actually goes deep."
+A Claude Code plugin marketplace with custom skills that layer on top of [Superpowers](https://github.com/anthropics/claude-plugins-official) and [Context7](https://github.com/anthropics/claude-plugins-official) to push Claude from "fluent chatbot" toward "senior engineer who actually goes deep."
 
 Maintained by [@urbanretreat22-ctrl](https://github.com/urbanretreat22-ctrl).
 
 ## What's in here
 
-- **`skills/deepbuild/`** — A workflow for non-trivial implementation tasks. Forces 8 parallel research agents, an adversarial pre-mortem, live smoke tests of every dependency, and a failure-branched plan, all before any code is written. Execution becomes mechanical instead of improvisational.
-- **`skills/deepresearch/`** — The same shape, but for decisions instead of code. Eight agents map the landscape, a contrarian agent surfaces counter-cases, the model writes 3+ competing hypotheses, weighs evidence honestly, and delivers a one-page memo with explicit kill criteria. The output is a decision, not a hedging essay.
+One plugin, `multipliers`, containing two skills:
+
+- **deepbuild** — A workflow for non-trivial implementation tasks. Forces 8 parallel research agents, an adversarial pre-mortem (predict 15 specific failures), live smoke tests of every dependency, and a failure-branched plan — all before any code is written. Execution becomes mechanical instead of improvisational.
+- **deepresearch** — The same shape, but for decisions instead of code. Eight agents map the landscape, a contrarian agent surfaces counter-cases, the model writes 3+ competing hypotheses, weighs evidence honestly, and delivers a one-page memo with explicit kill criteria. The output is a decision, not a hedging essay.
 
 ## The three-layer stack
 
@@ -17,42 +19,51 @@ These skills are Layer 3 of a stack:
 |-------|------------|----------------|
 | 1 | Default Claude Code | Anthropic CLI |
 | 2 | Superpowers + Context7 | Official Anthropic plugin marketplace |
-| 3 | These skills (and more) | This repo |
+| 3 | This repo (and future skills) | Here |
 
 Layer 2 gives Claude structured workflows and current docs. Layer 3 forces Claude to recon deeply, pre-mortem its own plans, and verify before claiming done.
 
-## Install
+## Install — the one-liner path
 
-Inside Claude Code, install Layer 2:
+Inside Claude Code, install Layer 2 first:
 
 ```
 /plugin marketplace add anthropics/claude-plugins-official
 /plugin install superpowers@claude-plugins-official
 /plugin install context7@claude-plugins-official
+```
+
+Then add this marketplace and install:
+
+```
+/plugin marketplace add urbanretreat22-ctrl/claude-multipliers
+/plugin install multipliers@claude-multipliers
 /reload-plugins
 ```
 
-Then add Layer 3 (the skills in this repo):
+Done. Both skills are live in the current session and every future session.
+
+## Install — the manual path
+
+If you'd rather not use the plugin marketplace:
 
 ```bash
-cd ~/.claude/skills
 git clone https://github.com/urbanretreat22-ctrl/claude-multipliers.git
-# Or copy specific skills:
-# cp -r ~/Downloads/claude-multipliers/skills/deepbuild ~/.claude/skills/
-# cp -r ~/Downloads/claude-multipliers/skills/deepresearch ~/.claude/skills/
+cp -r claude-multipliers/plugins/multipliers/skills/deepbuild ~/.claude/skills/
+cp -r claude-multipliers/plugins/multipliers/skills/deepresearch ~/.claude/skills/
 ```
 
-In Claude Code, run `/reload-plugins`. Claude will auto-discover the new skills.
+Then in Claude Code: `/reload-plugins`.
 
 ## How to use
 
-These skills self-trigger when the user's prompt matches the description in each `SKILL.md` frontmatter. You don't normally invoke them by name — Claude reads the descriptions and invokes whichever fits the task.
+These skills self-trigger when the user's prompt matches the description in each `SKILL.md` frontmatter. You don't normally invoke them by name — Claude reads the descriptions and picks whichever fits the task.
 
 Examples:
 
 - `"build a scraper for the new data source"` &rarr; triggers **deepbuild**
 - `"should we switch our email provider?"` &rarr; triggers **deepresearch**
-- `"what's the fastest way to fix this single typo"` &rarr; neither triggers; default Claude handles it
+- `"fix this single typo"` &rarr; neither triggers; default Claude handles it
 
 To force-invoke from inside Claude Code: `/deepbuild`, `/deepresearch`.
 
