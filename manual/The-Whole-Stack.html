@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Whole Stack: Making Claude Code Act Like a Senior Engineer</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --clay: #C15F3C;
+    --ink: #1c1a18;
+    --mid: #55504b;
+    --soft: #857e77;
+    --rule: #ddd7d0;
+    --wash: #f7f4f1;
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink); font-size: 10.5pt; line-height: 1.55;
+  }
+  .page {
+    width: 8.5in; height: 11in; padding: 0.78in 0.85in 0.6in;
+    page-break-after: always; position: relative; display: flex; flex-direction: column;
+  }
+  .page:last-child { page-break-after: auto; }
+  .pnum {
+    position: absolute; bottom: 0.42in; right: 0.85in;
+    font-size: 8pt; color: var(--soft); letter-spacing: .04em;
+  }
+  .runhead {
+    position: absolute; bottom: 0.42in; left: 0.85in;
+    font-size: 8pt; color: var(--soft); letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  h1 { font-size: 27pt; line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; }
+  h2 {
+    font-size: 16.5pt; line-height: 1.2; letter-spacing: -0.015em; font-weight: 700;
+    margin-bottom: 3px;
+  }
+  h3 {
+    font-size: 10.5pt; font-weight: 700; letter-spacing: .02em;
+    margin: 16px 0 5px;
+  }
+  .kicker {
+    font-size: 8pt; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--clay); font-weight: 700; margin-bottom: 9px;
+  }
+  .sub { color: var(--mid); font-size: 10.5pt; margin-bottom: 20px; }
+  .rule { height: 2px; background: var(--clay); width: 46px; margin: 13px 0 20px; }
+  p { margin-bottom: 8px; }
+  p.lead { font-size: 11.5pt; line-height: 1.5; }
+  strong { font-weight: 700; }
+  em { font-style: italic; }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 8.7pt; background: var(--wash); padding: 1px 4px;
+    border: 1px solid var(--rule); border-radius: 2px;
+  }
+  ul, ol { margin: 0 0 11px 17px; }
+  li { margin-bottom: 4px; }
+  li::marker { color: var(--clay); }
+
+  .box {
+    border: 1px solid var(--rule); background: var(--wash);
+    padding: 12px 15px; margin-bottom: 12px;
+  }
+  .box.accent { border-left: 3px solid var(--clay); }
+  .box h4 {
+    font-size: 8pt; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--clay); font-weight: 700; margin-bottom: 6px;
+  }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+
+  pre {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 8.2pt; line-height: 1.5; background: var(--wash);
+    border: 1px solid var(--rule); padding: 11px 13px; margin-bottom: 12px;
+    white-space: pre; overflow: visible; color: var(--ink);
+  }
+  pre .c { color: var(--soft); }
+
+  table { width: 100%; border-collapse: collapse; margin-bottom: 13px; font-size: 9.5pt; }
+  th {
+    text-align: left; font-size: 7.8pt; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--clay); font-weight: 700; padding: 0 10px 5px 0;
+    border-bottom: 1.5px solid var(--clay); vertical-align: bottom;
+  }
+  td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.k { font-weight: 700; white-space: nowrap; }
+
+  .two { display: flex; gap: 20px; }
+  .two > * { flex: 1; min-width: 0; }
+
+  .num {
+    display: inline-block; width: 19px; height: 19px; line-height: 19px;
+    text-align: center; background: var(--clay); color: #fff;
+    font-size: 8.5pt; font-weight: 700; border-radius: 50%; margin-right: 7px;
+    flex-shrink: 0;
+  }
+  .step { display: flex; margin-bottom: 11px; }
+  .step > div:last-child { flex: 1; }
+
+  .spacer { flex: 1; }
+  .foot { font-size: 9pt; color: var(--mid); border-top: 1px solid var(--rule); padding-top: 11px; }
+</style>
+</head>
+<body>
+
+<!-- 1. COVER -->
+<div class="page" style="justify-content:center">
+  <div class="kicker">Claude Code Field Manual</div>
+  <h1>The Whole Stack</h1>
+  <div class="rule" style="width:82px;height:3px"></div>
+  <p class="lead" style="font-size:14pt;line-height:1.42;color:var(--mid);max-width:5.6in">
+    Nine skills and a failure library that push Claude Code from a fluent chatbot
+    toward a senior engineer who actually goes deep.
+  </p>
+  <div class="spacer"></div>
+  <div style="border-top:1px solid var(--rule);padding-top:18px">
+    <div class="two">
+      <div>
+        <h3 style="margin-top:0">What this is</h3>
+        <p style="font-size:9.5pt;color:var(--mid);margin:0">
+          A complete, installable stack: three deep skills for staged reconnaissance and
+          compounding learning, four always-on tradecraft reflexes, two field manuals for
+          unfamiliar systems, and roughly 400KB of real recorded failures the skills read
+          at runtime.
+        </p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Where to get it</h3>
+        <p style="font-size:9.5pt;color:var(--mid);margin:0">
+          <code>github.com/urbanretreat22-ctrl/<br>claude-multipliers</code><br><br>
+          Public. MIT licensed. Install takes about a minute (page 4).
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. THE THESIS -->
+<div class="page">
+  <div class="kicker">01 / The Argument</div>
+  <h2>Claude isn't context-bound. It's discipline-bound.</h2>
+  <div class="rule"></div>
+
+  <p class="lead">
+    The default failure mode on ambitious work isn't that the model lacks knowledge. Watch a hard
+    task go wrong and it almost never looks like ignorance. It looks like this: shallow recon,
+    start coding, hit a wall, pivot, hit another wall, pivot again. Then a confident "fixed" that
+    was never run. Then, next session, the same wall.
+  </p>
+
+  <p>
+    That's not one problem. It's three separate leaks, and they need three separate patches.
+  </p>
+
+  <table>
+    <tr><th style="width:38%">The leak</th><th>The patch</th></tr>
+    <tr>
+      <td class="k">Starts before it understands</td>
+      <td>Front-load the discovery. Answer <em>"what will go wrong?"</em> before writing code, so
+      execution is mechanical instead of improvisational.</td>
+    </tr>
+    <tr>
+      <td class="k">Declares victory before verifying</td>
+      <td>Catch the rationalization at the moment it happens, before it becomes a shipped silent
+      failure or a false claim to the person who trusted it.</td>
+    </tr>
+    <tr>
+      <td class="k">Forgets what it learned</td>
+      <td>Make every run leave a permanent deposit, so the next pre-mortem starts from real scar
+      tissue instead of imagination.</td>
+    </tr>
+  </table>
+
+  <div class="box accent">
+    <h4>The part worth internalizing</h4>
+    <p>
+      None of these skills make the model smarter. Every one of them forces it to act like the
+      smartest version of itself <em>every time</em>, instead of only when the task happens to feel
+      important enough to warrant care.
+    </p>
+    <p style="margin-bottom:0">
+      That distinction matters when you're deciding whether this is worth installing. If your
+      mental model is "better prompts get better answers," this will look like overhead. If your
+      mental model is "the model already knows how to do this and skips it under pressure," this
+      is the fix.
+    </p>
+  </div>
+
+  <h3>Why skills and not just a longer CLAUDE.md</h3>
+  <p>
+    Because instructions decay with distance. Compliance with a CLAUDE.md rule degrades noticeably
+    past roughly a hundred lines. Transformer position bias is real, and a rule buried mid-file is
+    statistically dropped from attention. Skills are demand-loaded: they arrive in full, at the
+    moment they're relevant, with nothing competing for the same attention budget.
+  </p>
+  <p>
+    The corollary is a rule this stack follows throughout: <strong>keep CLAUDE.md short and put
+    stable procedure in skills.</strong> If a rule "doesn't work," check whether the file is past
+    its position-bias cliff before concluding the rule was wrong.
+  </p>
+
+  <div class="spacer"></div>
+  <div class="runhead">The Argument</div><div class="pnum">2</div>
+</div>
+
+<!-- 3. THE MAP -->
+<div class="page">
+  <div class="kicker">02 / The Map</div>
+  <h2>Nine skills, one loop</h2>
+  <div class="rule"></div>
+
+  <p>
+    Three tiers, and they route to each other. The routing is the design: a skill that fires on
+    everything gets ignored, so each one names the tier below it and hands off.
+  </p>
+
+<pre>
+                          ┌──────────────────┐
+     "should we…?"  ─────▶│   deepresearch   │────┐
+                          └──────────────────┘    │
+                                                  │   ┌───────────┐
+                          ┌──────────────────┐    ├──▶│ deeplearn │──┐
+     "build X"      ─────▶│    deepbuild     │────┤   └───────────┘  │
+                          └──────────────────┘    │                  │
+                                   │              │                  ▼
+                          (medium) ▼              │      ┌────────────────────┐
+                          ┌──────────────────┐    │      │  failure library   │
+                          │   recon-floor    │────┘      │  patterns watchlist│
+                          └──────────────────┘           └────────────────────┘
+                                                                    │
+     parallel-default ─┐                                            │
+     reality-check    ─┼── fire continuously, every turn     seeds the next
+     self-grade       ─┘                                     pre-mortem ◀────┘
+</pre>
+
+  <table>
+    <tr><th style="width:26%">Tier</th><th style="width:30%">Skills</th><th>Fires</th></tr>
+    <tr>
+      <td class="k">Deep</td>
+      <td>deepbuild<br>deepresearch<br>deeplearn</td>
+      <td>Once per substantial task. Expensive, staged, gated on approval.</td>
+    </tr>
+    <tr>
+      <td class="k">Tradecraft</td>
+      <td>parallel-default<br>recon-floor<br>reality-check<br>self-grade</td>
+      <td>Many times per session. Nearly free. These are reflexes, not workflows.</td>
+    </tr>
+    <tr>
+      <td class="k">Field manuals</td>
+      <td>driving-unknown-uis<br>building-in-an-unfamiliar-platform</td>
+      <td>When the target is a screen or a platform nobody on the team has seen.</td>
+    </tr>
+  </table>
+
+  <div class="box">
+    <h4>The loop is the point</h4>
+    <p style="margin-bottom:0">
+      Each run deposits into the failure library. The library sharpens the next run's pre-mortem.
+      The sharper pre-mortem catches failures during research instead of during execution, which
+      is where the entire cost saving lives, because a wall you hit mid-execution costs roughly
+      ten times what the same wall costs during recon. Skip <code>deeplearn</code> and you have
+      nine good skills that never improve.
+    </p>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="runhead">The Map</div><div class="pnum">3</div>
+</div>
+
+<!-- 4. INSTALL -->
+<div class="page">
+  <div class="kicker">03 / Install</div>
+  <h2>About a minute, three steps</h2>
+  <div class="rule"></div>
+
+  <div class="step">
+    <div><span class="num">1</span></div>
+    <div>
+      <h3 style="margin-top:0">Layer 2, the official plugins this stack builds on</h3>
+      <p>These aren't optional. The deep skills hand execution back to Superpowers, and the
+      research lenses route library questions through Context7 because training data is stale on docs.</p>
+<pre>/plugin marketplace add anthropics/claude-plugins-official
+/plugin install superpowers@claude-plugins-official
+/plugin install context7@claude-plugins-official</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div><span class="num">2</span></div>
+    <div>
+      <h3 style="margin-top:0">Layer 3, the nine skills</h3>
+<pre>/plugin marketplace add urbanretreat22-ctrl/claude-multipliers
+/plugin install multipliers@claude-multipliers
+/reload-plugins</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div><span class="num">3</span></div>
+    <div>
+      <h3 style="margin-top:0">The failure library</h3>
+      <p>Read by path at runtime, so it lives outside the plugin. If you already have a
+      <code>failures/</code> directory, merge rather than overwrite, your own entries are worth
+      more than these.</p>
+<pre>git clone https://github.com/urbanretreat22-ctrl/claude-multipliers.git
+mkdir -p ~/.claude/skills/failures ~/.claude/skills/patterns
+cp claude-multipliers/failure-library/*.md  ~/.claude/skills/failures/
+cp claude-multipliers/patterns/_observed.md ~/.claude/skills/patterns/</pre>
+    </div>
+  </div>
+
+  <h3>Then do nothing</h3>
+  <p>
+    The skills self-trigger by matching your prompt against the description in each
+    <code>SKILL.md</code> frontmatter. You don't normally invoke them by name.
+  </p>
+
+  <table>
+    <tr><th style="width:52%">What you type</th><th>What fires</th></tr>
+    <tr><td><em>"build a scraper for the new data source"</em></td><td>deepbuild</td></tr>
+    <tr><td><em>"should we switch email providers?"</em></td><td>deepresearch</td></tr>
+    <tr><td><em>"add a field to this existing form"</em></td><td>recon-floor</td></tr>
+    <tr><td><em>"fix this typo"</em></td><td>nothing, and that's correct</td></tr>
+  </table>
+
+  <p style="font-size:9.5pt;color:var(--mid)">
+    To force one: <code>/deepbuild</code>, <code>/deepresearch</code>, <code>/deeplearn</code>.
+  </p>
+
+  <div class="spacer"></div>
+  <div class="runhead">Install</div><div class="pnum">4</div>
+</div>
+
+<!-- 5. DEEPBUILD -->
+<div class="page">
+  <div class="kicker">04 / Deep Skill One</div>
+  <h2>deepbuild</h2>
+  <div class="sub">For any implementation where mid-task surprises are likely.</div>
+
+  <p>
+    It answers the pessimistic question, <em>how will this fail?</em>, before any code exists.
+  </p>
+
+  <div class="box accent">
+    <h4>The boundary that makes it work</h4>
+    <p style="margin-bottom:0">
+      Research and prediction go into a background <code>Workflow</code>. Anything that touches
+      <em>real things</em>, your credentials, your browser, live APIs, the database, stays
+      inline in the conversation where there's judgment and real access. A background workflow has
+      no business curl-ing your API key.
+    </p>
+  </div>
+
+  <table>
+    <tr><th style="width:16%">Phase</th><th style="width:16%">Where</th><th>What happens</th></tr>
+    <tr><td class="k">0 · Weight</td><td>inline</td><td>Trivial → just do it. Medium → hand off to <code>recon-floor</code>. Heavy → continue.</td></tr>
+    <tr><td class="k">1 · Recon</td><td>workflow</td><td>~6 archetypes (codebase map, live docs, failure hunt, similar implementations, auth audit, live state) → dedup → one pessimist predicts 15 failure modes → one batched rater filters them.</td></tr>
+    <tr><td class="k">2 · Synthesis</td><td>inline</td><td>Terrain doc. <em>If "what we don't know" is empty, you're lying.</em></td></tr>
+    <tr><td class="k">4 · Smoke tests</td><td><strong>inline</strong></td><td>Actually hit every dependency. The most-skipped phase and the most valuable.</td></tr>
+    <tr><td class="k">4.5 · Gates</td><td><strong>inline</strong></td><td>Security review on auth/payments/credentials. Fallback required on every external call.</td></tr>
+    <tr><td class="k">5 · Plan</td><td>inline</td><td>Every step carries branches drawn one-to-one from surviving failure modes.</td></tr>
+    <tr><td class="k">6 · Approval</td><td>inline</td><td><strong>"Green light?"</strong> and stop.</td></tr>
+    <tr><td class="k">8 · Learn</td><td>inline</td><td>Mandatory <code>deeplearn</code> invocation. Not optional.</td></tr>
+  </table>
+
+  <h3>What a branched step looks like</h3>
+<pre>Step 3: Fire conversion event from checkout success page
+├─ Happy path: gtag('event', 'conversion', { … }) inline
+├─ If tag manager blocked by consent banner → server-side fallback
+├─ If consent SDK breaks fire order → patch initialization sequence
+└─ If client-side fails entirely → offline upload (next day)</pre>
+
+  <p style="margin-bottom:0">
+    Every branch traces to a failure mode that survived the filter. Modes rated <em>out</em> come
+    back as a <code>dropped</code> list you must not pad the plan with. When something on that list
+    fires anyway, it's the most valuable thing the system can capture: the filter was wrong.
+  </p>
+
+  <div class="spacer"></div>
+  <div class="runhead">deepbuild</div><div class="pnum">5</div>
+</div>
+
+<!-- 6. DEEPRESEARCH -->
+<div class="page">
+  <div class="kicker">05 / Deep Skill Two</div>
+  <h2>deepresearch</h2>
+  <div class="sub" style="margin-bottom:8px">For decisions. The deliverable is a memo, not an essay.</div>
+
+  <p>
+    The default failure mode on a research question is a five-paragraph essay that hedges every
+    claim and ends with "it depends." Nobody asked for a balanced overview of the literature.
+  </p>
+
+  <h3>The five lenses</h3>
+  <p style="margin-bottom:7px">Discovery runs these once over the question. Breadth comes from
+  splitting the question into facets, and only on an explicit "go deep."</p>
+
+  <table>
+    <tr><th style="width:24%">Lens</th><th>Hunting for</th></tr>
+    <tr><td class="k">current-state</td><td>What changed in the last 12 months, who's winning, what broke. Sources with dates.</td></tr>
+    <tr><td class="k">contrarian</td><td>The strongest argument <em>against</em> the obvious answer. Not balance, the best counter-case.</td></tr>
+    <tr><td class="k">numbers</td><td>Every quantifiable stat, primary sources only, with made-up ones flagged.</td></tr>
+    <tr><td class="k">practitioner</td><td>What people actually doing the thing say. Vendor marketing filtered out.</td></tr>
+    <tr><td class="k">failure-cases</td><td>Where has this failed publicly? Postmortems, shutdowns, public regrets.</td></tr>
+  </table>
+
+  <div class="box accent">
+    <h4>The verify stage, and one detail that matters more than it looks</h4>
+    <p style="margin-bottom:0">
+      A single batched skeptic tries to refute the load-bearing findings, and what dies there can't
+      anchor the recommendation. The subtle part is the merge rule: <strong>a finding is killed only
+      if a skeptic actively voted it down.</strong> If the verify stage errors out (session limit, a
+      dead agent) nothing is killed, and findings stay <em>unverified</em> rather than falsely
+      <em>refuted</em>. An earlier version had this backwards and let a token limit masquerade as
+      adversarial refutation.
+    </p>
+  </div>
+
+  <h3>Then the parts a workflow can't do</h3>
+  <p>
+    Competing hypotheses (three minimum, mutually exclusive; with only two, the second is a
+    strawman), honest evidence weighting, and a named falsifier. <em>If you can't name what would
+    change your mind, the hypothesis is religion, not analysis.</em>
+  </p>
+
+  <h3>The memo, then stop</h3>
+<pre>## TL;DR              one sentence + confidence: high / medium / low
+## The recommendation what to do, when, by whom
+## Why (top 3)        each with verified evidence
+## Why not            the single strongest counter, honestly
+## What would change  kill criteria, specific and observable
+## Next move          one thing doable in the next 24-48 hours</pre>
+
+  <div class="spacer"></div>
+  <div class="runhead">deepresearch</div><div class="pnum">6</div>
+</div>
+
+<!-- 7. DEEPLEARN -->
+<div class="page">
+  <div class="kicker">06 / Deep Skill Three</div>
+  <h2>deeplearn</h2>
+  <div class="sub">The compounding engine. The one people skip, and the reason the rest gets better.</div>
+
+  <p>
+    Every deep run produces learnings: failures hit, assumptions broken, patterns recognized. By
+    default they live in the transcript and die with the session. Deeplearn routes them somewhere
+    durable.
+  </p>
+
+  <table>
+    <tr><th style="width:34%">What was captured</th><th>Where it goes</th></tr>
+    <tr><td class="k">A new failure mode</td><td><code>failures/&lt;domain&gt;.md</code>, read by the next pre-mortem</td></tr>
+    <tr><td class="k">A confirmed project fact</td><td>A topic file in project memory</td></tr>
+    <tr><td class="k">A pattern seen 3+ times</td><td>Proposed as a new skill, <em>with the user's yes, defaulting to no</em></td></tr>
+    <tr><td class="k">A pattern seen twice</td><td><code>patterns/_observed.md</code> watchlist, with the honest reason it's not ready</td></tr>
+  </table>
+
+  <div class="box accent">
+    <h4>Why there's a heartbeat log</h4>
+    <p>
+      Deeplearn writes one line to <code>_runlog.md</code> on <em>every</em> invocation, including
+      the ones where it captured nothing.
+    </p>
+    <p style="margin-bottom:0">
+      This exists because of a slightly embarrassing discovery: the failure library sat empty for
+      weeks of deep-skill runs. The capture phase said "route through deeplearn if installed",
+      advisory language with no actual tool invocation, so the model delivered the visible work and
+      silently skipped it. From the outside, <em>"ran and found nothing"</em> and <em>"never
+      ran"</em> look identical. The heartbeat tells them apart.
+    </p>
+  </div>
+
+  <h3>The generalizable lesson in that</h3>
+  <p>
+    Skills are advisory, not deterministic. Under output pressure, procedural end-of-task work is
+    the first thing trimmed, and the deliverable still looks compliant because the visible work got
+    done. So:
+  </p>
+  <ul>
+    <li>If a skill should auto-fire after X, the upstream X must literally say
+      <code>Skill(skill="&lt;name&gt;", …)</code> in a numbered mandatory phase. Not "consider
+      running." Not "route through."</li>
+    <li>If a downstream skill writes durable state, have it write a heartbeat every time, so the
+      <em>absence</em> of writes proves it didn't run. If you still can't trust it fires, convert
+      it to a hook in <code>settings.json</code>: hooks are executed by the harness, not chosen by
+      the model.</li>
+  </ul>
+
+  <h3>What deeplearn refuses to capture</h3>
+  <p style="margin-bottom:0">
+    Hot takes from one failed run. Speculative facts. Anything already in memory. Credentials,
+    ever. And one class worth naming: <strong>a negative capability finding from weak
+    evidence.</strong> "Feature X is gone," written from a UI observation alone, is the most
+    expensive kind of wrong memory: it silently cancels future plans and survives context summaries
+    as fact.
+  </p>
+
+  <div class="spacer"></div>
+  <div class="runhead">deeplearn</div><div class="pnum">7</div>
+</div>
+
+<!-- 8. TRADECRAFT -->
+<div class="page">
+  <div class="kicker">07 / The Reflexes</div>
+  <h2>Four tradecraft skills</h2>
+  <div class="sub">Small, always-on, and they fire many times per session rather than once per task.</div>
+
+  <h3>parallel-default</h3>
+  <p>
+    Audits every planned tool sequence for independence before running it. Two or more independent
+    operations go in one message; three or more independent investigations fan out to agents. The
+    anti-pattern it kills is the plodding one, five turns of grep-read-grep-read where two would
+    have done, each turn costing a full round-trip.
+  </p>
+
+  <h3>recon-floor</h3>
+  <p>
+    The tier below deepbuild, for medium work: a multi-file feature, a bug with an unclear cause,
+    wiring up one new API. Three scouts, in parallel, all returning before implementation starts.
+  </p>
+  <ol>
+    <li><strong>Codebase patterns</strong>, how is this kind of work already done here? Find 2-3 examples.</li>
+    <li><strong>Target-area state</strong>, what does the file I'm about to modify currently do, who depends on it, what's in flight?</li>
+    <li><strong>Live dependency smoke-test</strong>, does the secret load, does the API answer, is the daemon up? <em>Actually hit it.</em></li>
+  </ol>
+  <p>
+    Scout 3 is the one that pays. Discovering your API credits are exhausted at the <em>end</em> of
+    writing a 200-line integration is precisely the failure it prevents.
+  </p>
+
+  <h3>reality-check</h3>
+  <p>
+    A mid-task interrupt that fires the moment you catch yourself rationalizing, about to write a
+    bare <code>except</code>, add a fallback without finding the root cause, claim "should work"
+    without running it, or mark something done without verifying. Three questions, thirty seconds:
+    <em>What's my evidence? How could I be wrong? What work am I avoiding?</em>
+  </p>
+  <div class="box">
+    <p style="margin-bottom:0">
+      The reframe that makes it stick: a fallback added <em>before</em> you understand the failure
+      isn't resilience, it's a blindfold. Once you know the actual failure mode, the same code
+      stops being "catch everything" and becomes "if this specific condition, then this specific
+      route", which is a real fallback.
+    </p>
+  </div>
+
+  <h3>self-grade</h3>
+  <p>
+    An end-of-turn rubric pass on the deliverable, fired once, immediately before the closing
+    response is drafted. Type-specific: code gets one rubric, a research memo another, a plan
+    another. If the rubric surfaces a weak link, you fix it, or you say it out loud rather than
+    letting the reader discover it.
+  </p>
+  <p style="margin-bottom:0">
+    The bar it enforces: the gap between <em>what you said you did</em> and <em>what you actually
+    did</em> stays at zero.
+  </p>
+
+  <div class="spacer"></div>
+  <div class="runhead">The Reflexes</div><div class="pnum">8</div>
+</div>
+
+<!-- 9. FIELD MANUALS -->
+<div class="page">
+  <div class="kicker">08 / Unfamiliar Systems</div>
+  <h2>The two field manuals</h2>
+  <div class="sub">For when the target is a screen, or a platform nobody has seen before.</div>
+
+  <h3>driving-unknown-uis</h3>
+  <p>
+    The core instruction is one sentence: <strong>find the API underneath before you start
+    clicking.</strong> Vision-driven clicking is the most expensive and least reliable way to
+    operate a web application, and it's where most people start. The skill is a control ladder , 
+    try each rung, and only descend when the rung above genuinely fails.
+  </p>
+
+  <table>
+    <tr><th style="width:8%">Rung</th><th style="width:30%">Approach</th><th>Descend when</th></tr>
+    <tr><td class="k">1</td><td>Official documented API</td><td>The action genuinely isn't in it (read the docs, don't assume)</td></tr>
+    <tr><td class="k">2</td><td>Internal API, harvest the session's own token, replay it</td><td>The endpoint is unsniffable, or auth is device-bound</td></tr>
+    <tr><td class="k">3</td><td>Attach to a real, already-logged-in browser</td><td>No such session exists or you can't reach it</td></tr>
+    <tr><td class="k">4</td><td>Scripted browser with semantic waits</td><td>The element genuinely isn't addressable</td></tr>
+    <tr><td class="k">5</td><td>Vision</td><td>,  last resort, and priced accordingly</td></tr>
+  </table>
+
+  <p>
+    Plus the surface traps that make rung 4 lie to you: cross-origin iframes where top-level
+    selectors will always report "invisible," controls that render before their handler attaches
+    (every actionability check passes and the click still does nothing), and galleries that only
+    ever expose thumbnail URLs so DOM-scraping is <em>structurally incapable</em> of retrieving
+    the real asset.
+  </p>
+
+  <h3>building-in-an-unfamiliar-platform</h3>
+  <p>
+    The orchestration for shipping on a CMS, SaaS admin, or framework you don't know: frame the
+    job → learn the platform live rather than from memory → recon the specific instance → find the
+    machine interface → build → drive → verify → bank the lesson. Worked end to end in the manual
+    on "build a site on WordPress, sight unseen."
+  </p>
+
+  <div class="box accent">
+    <h4>The distinction that saves the most time</h4>
+    <p style="margin-bottom:0">
+      <strong>"No endpoint exists" and "the endpoint is blocked here" are different findings, and
+      conflating them costs hours.</strong> A REST call returning 404 usually means a configuration
+      setting, not a missing feature; a 403 usually means a firewall rule on this particular
+      install. Both look like "this platform has no API," and both send you off to script the UI
+      for something that was one setting away from working. Write down which one you actually
+      established.
+    </p>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="runhead">Unfamiliar Systems</div><div class="pnum">9</div>
+</div>
+
+<!-- 10. FAILURE LIBRARY -->
+<div class="page">
+  <div class="kicker">09 / The Library</div>
+  <h2>Fourteen files of scar tissue</h2>
+  <div class="sub">The part you can't download from anyone else, and the part that's meant to become obsolete.</div>
+
+  <p>
+    Every entry is a real thing that went wrong: symptom, root cause, where it came from, and the
+    branch logic for next time. <code>deepbuild</code> seeds its pre-mortem from these.
+    <code>deepresearch</code> reads them before fanning out. <code>deeplearn</code> writes to them.
+  </p>
+
+  <div class="two">
+    <div>
+      <table>
+        <tr><th>File</th><th>Weight</th></tr>
+        <tr><td class="k">misc.md</td><td>the best browsing</td></tr>
+        <tr><td class="k">ghl.md</td><td>CRM / funnel platform</td></tr>
+        <tr><td class="k">browser-automation.md</td><td>pays back fastest</td></tr>
+        <tr><td class="k">meta-ads.md</td><td>attribution + policy</td></tr>
+        <tr><td class="k">google-ads.md</td><td>bidding + conversions</td></tr>
+        <tr><td class="k">claude-code.md</td><td>skills, MCP, workflows</td></tr>
+        <tr><td class="k">lead-sourcing.md</td><td>prospecting + enrichment</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th>File</th><th>Weight</th></tr>
+        <tr><td class="k">frontend.md</td><td>templates, PDF, creative</td></tr>
+        <tr><td class="k">stealth.md</td><td>anti-detection reality</td></tr>
+        <tr><td class="k">google-api.md</td><td>service accounts, GSC</td></tr>
+        <tr><td class="k">refactoring.md</td><td>deleting "dead" code</td></tr>
+        <tr><td class="k">reddit.md</td><td>community channels</td></tr>
+        <tr><td class="k">postgres.md</td><td>short, both bite</td></tr>
+        <tr><td class="k">claude-api.md</td><td>SDK billing model</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>A representative entry, so you know what you're getting</h3>
+  <div class="box">
+    <p style="margin-bottom:6px"><strong>Symptom.</strong> A repair script fetched a product list,
+    computed fixes, and reported <em>"need repair: 2"</em>, while an independent request against
+    the same endpoint listed 47 still broken. Same site, same credentials, contradictory answers.
+    The script looked like it succeeded and had done nothing.</p>
+    <p style="margin-bottom:6px"><strong>Cause.</strong> A caching plugin was caching authenticated
+    REST <em>GET</em> responses. The reads were being served a stale snapshot from before the bad
+    write, so the diff found nothing to fix. Writes went through fine. Only reads lied.</p>
+    <p style="margin-bottom:0"><strong>Branch logic.</strong> A read-modify-write loop over a cached
+    API is <em>silently wrong</em>, not slow, it reports "nothing to do" and exits zero. Any
+    diff-then-patch script must verify against a freshly cache-busted read, never the read it
+    planned from. And verify a config change by its <em>effect</em>, not by reading the option
+    value back.</p>
+  </div>
+
+  <p style="margin-bottom:0">
+    That's the shape of all of them. The <em>branch logic</em> field is the payload, if you read
+    one field per entry, read that one.
+  </p>
+
+  <div class="spacer"></div>
+  <div class="runhead">The Library</div><div class="pnum">10</div>
+</div>
+
+<!-- 11. THE LAWS -->
+<div class="page">
+  <div class="kicker">10 / Recurring Themes</div>
+  <h2>Six shapes that keep reappearing</h2>
+  <div class="sub">Read across 400KB of unrelated domains, these are the closest thing to general laws.</div>
+
+  <div class="step">
+    <div><span class="num">1</span></div>
+    <div><strong>Silent success is the dominant failure mode.</strong> Uploads that skip, caches
+    that serve stale reads, batch endpoints that partially succeed at HTTP 200, gates that no-op,
+    clicks that resolve against an unhydrated element. Almost nothing in the library announced
+    itself. Assert on the <em>end state</em>, never on the operation's own report of itself.</div>
+  </div>
+
+  <div class="step">
+    <div><span class="num">2</span></div>
+    <div><strong>Rank your evidence before concluding.</strong> Provider API &gt; server-side state
+    &gt; persisted artifact &gt; rendered DOM &gt; marketing copy on the page. More than one entry
+    exists because a confident conclusion was drawn from the bottom of that list while the top was
+    one call away. Marketing copy in particular is treacherous, an upsell banner renders
+    regardless of your plan, but it will make a wrong story cohere beautifully.</div>
+  </div>
+
+  <div class="step">
+    <div><span class="num">3</span></div>
+    <div><strong>A measurement complaint is not a diagnosis.</strong> "The value isn't passing
+    through" and "it isn't being attributed" are different systems that present identically to
+    whoever reports the bug. Restate the complaint as one of two specific questions, then decode
+    the actual payload. Never accept the reporter's framing as the diagnosis.</div>
+  </div>
+
+  <div class="step">
+    <div><span class="num">4</span></div>
+    <div><strong>Cheap-to-test constraints must be tested before they shape a design.</strong>
+    Concurrency, rate limits, batch caps, page sizes. One inherited "the service allows one job at
+    a time", never verified, copied into memory, treated as a property of the service, capped a
+    pipeline at one-thirtieth of real throughput. Measuring took minutes. Watch especially for
+    <em>circular inference</em>: deriving a quantity from observations that presuppose the very
+    constraint in question.</div>
+  </div>
+
+  <div class="step">
+    <div><span class="num">5</span></div>
+    <div><strong>Two identical "successful" no-ops mean you're being filtered out, not
+    failing.</strong> Stop repeating the action. Diff the object against a sibling that <em>does</em>
+    work, and look for a type/kind/classification field rather than a broken value. Then grep the
+    vendor's own frontend bundle for the allow-list; it's usually a literal array and settles the
+    question in one read.</div>
+  </div>
+
+  <div class="step">
+    <div><span class="num">6</span></div>
+    <div><strong>The thing that makes a test honest is often the thing that makes it lie.</strong>
+    A genuinely fresh browser context hasn't accepted the cookie banner, so the baseline cookie
+    never gets written and the test reports FAIL on a fix that works perfectly. When the baseline
+    is missing, the correct verdict is <em>inconclusive</em>, not <em>failed</em>. Rigor introduced
+    the false negative; only more rigor removes it.</div>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="runhead">Recurring Themes</div><div class="pnum">11</div>
+</div>
+
+<!-- 12. COST -->
+<div class="page">
+  <div class="kicker">11 / Cost &amp; Guardrails</div>
+  <h2>What this actually burns</h2>
+  <div class="rule"></div>
+
+  <table>
+    <tr><th style="width:34%">Skill</th><th style="width:20%">vs a normal session</th><th>Notes</th></tr>
+    <tr><td class="k">deepbuild (heavy)</td><td>~4-6x</td><td>Self-gates. A typo fix won't trigger it.</td></tr>
+    <tr><td class="k">deepresearch (default)</td><td>~4-6x</td><td>~7 agents. Deep tier ~24, opt-in by word only.</td></tr>
+    <tr><td class="k">recon-floor</td><td>~1.5x</td><td>Three scouts. The cheap tier.</td></tr>
+    <tr><td class="k">tradecraft three</td><td>negligible</td><td>Reflexes, not workflows.</td></tr>
+    <tr><td class="k">deeplearn</td><td>&lt; 0.2x</td><td>Never skip on cost grounds.</td></tr>
+  </table>
+
+  <p>On a Max plan that's noise. On metered API billing, know what you're turning on.</p>
+
+  <div class="box accent">
+    <h4>The 148-agent incident</h4>
+    <p>
+      An early version of deepresearch spent <strong>148 agents and 6.7 million tokens on a single
+      decision question</strong>, blew through the session limit, and returned nothing usable. It
+      felt like thoroughness the entire time it was happening.
+    </p>
+    <p>Three mistakes, all easy to write, all invisible until runtime:</p>
+    <ul style="margin-bottom:6px">
+      <li>Discovery multiplied <code>facets x lenses</code> on the <em>default</em> tier, five becomes thirty-five before any verification.</li>
+      <li>Verification spawned <strong>one agent per finding</strong>, 126 findings, 126 refuters. This is the real killer, because it scales with how <em>productive</em> discovery was. A good discovery stage punishes you.</li>
+      <li>A budget auto-escalator silently flipped large-budget runs onto the heavy path.</li>
+    </ul>
+    <p style="margin-bottom:0">
+      All three are now banned in both skills. Batch the verify stage. Don't multiply on default.
+      Escalate by <em>word</em>, "go deep," "exhaustive", never by available budget. Hard ceiling
+      around 25 agents.
+    </p>
+  </div>
+
+  <h3>The generalizable version</h3>
+  <p style="margin-bottom:0">
+    Fan-out width should track the <em>surface of the task</em>, not the size of your budget and
+    not how thorough you'd like to appear. The upgrade over a flat handful of agents is the
+    <strong>staging and the filter pass</strong>, recon, then dedup, then adversarial
+    review, not the headcount. Eight agents with a skeptic beats thirty without one, and it beats
+    a hundred and forty-eight by a margin that isn't close.
+  </p>
+
+  <div class="spacer"></div>
+  <div class="runhead">Cost &amp; Guardrails</div><div class="pnum">12</div>
+</div>
+
+<!-- 13. CLOSING -->
+<div class="page">
+  <div class="kicker">12 / What To Expect</div>
+  <h2>Week one versus month three</h2>
+  <div class="rule"></div>
+
+  <p class="lead">
+    Install everything and the immediate change is modest and slightly annoying: Claude asks for a
+    green light before building things, and it tells you when it hasn't verified something instead
+    of saying "fixed." That's the point, but it doesn't feel like a superpower on day one.
+  </p>
+
+  <p>The compounding shows up later, and it shows up in a specific way.</p>
+
+  <table>
+    <tr><th style="width:22%">When</th><th>What you notice</th></tr>
+    <tr>
+      <td class="k">Week 1</td>
+      <td>Fewer confident-but-wrong claims. Plans that name the thing that later actually goes
+      wrong. An approval gate you'll occasionally find irritating.</td>
+    </tr>
+    <tr>
+      <td class="k">Week 3</td>
+      <td>The failure library has your own entries in it. Pre-mortems start predicting failures
+      specific to <em>your</em> stack rather than generic ones.</td>
+    </tr>
+    <tr>
+      <td class="k">Month 3</td>
+      <td>The patterns watchlist has candidates at 2/3. Some tasks that used to take a full
+      deepbuild now route to recon-floor because the terrain is known. That's the system working
+     , <em>the goal is to need less recon over time, not more.</em></td>
+    </tr>
+  </table>
+
+  <h3>Three things to do differently from day one</h3>
+  <ul>
+    <li><strong>Don't skip deeplearn</strong> because a run felt unremarkable. The bar for capture
+    is deliberately set inside the skill, not in your judgment about whether the run was
+    interesting. Let it decide.</li>
+    <li><strong>Prune the library.</strong> Delete entries that turn out to be wrong. A false entry
+    is worse than a missing one, because it will confidently shape a future plan.</li>
+    <li><strong>Keep CLAUDE.md short.</strong> Every line you add there competes for attention with
+    every other line. Stable procedure belongs in a skill, where it arrives in full at the moment
+    it matters.</li>
+  </ul>
+
+  <div class="box accent">
+    <h4>One honest caveat about the shipped library</h4>
+    <p style="margin-bottom:0">
+      These fourteen files are someone else's ten months of mistakes, sanitized. They're a head
+      start, and some entries name specific platforms because that's where the lesson lives. The
+      layering decisions generalize; the endpoint paths don't. Treat every entry as a hypothesis
+      about your stack until your own runs confirm it, and expect your own entries to overtake
+      these within a couple of months. That's not a limitation of the library. That <em>is</em>
+      the library.
+    </p>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="foot">
+    <strong>github.com/urbanretreat22-ctrl/claude-multipliers</strong>, public, MIT licensed.<br>
+    Two companion manuals ship in the same repo under <code>manual/</code>:
+    <em>Driving an Unknown Interface</em> and <em>Building in an Unfamiliar Platform</em>,
+    the long-form versions of the two field manuals on page 9.
+  </div>
+  <div class="pnum">13</div>
+</div>
+
+</body>
+</html>

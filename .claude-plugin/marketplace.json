@@ -1,14 +1,14 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-multipliers",
-  "description": "Custom Claude Code skills that layer on top of Superpowers + Context7 to force senior-engineer-level discipline — deep recon, adversarial pre-mortems, live smoke tests, and falsifiable decision memos.",
+  "description": "Nine Claude Code skills plus a failure library, layered on Superpowers + Context7 to force senior-engineer discipline — staged recon, adversarial pre-mortems, live smoke tests, falsifiable decision memos, and a compounding record of what has actually gone wrong.",
   "owner": {
     "name": "Cory Middleton"
   },
   "plugins": [
     {
       "name": "multipliers",
-      "description": "Two skills that turn Claude from a fluent chatbot into a senior engineer: deepbuild (parallel recon + adversarial pre-mortem + smoke tests + branched plan, for any non-trivial implementation) and deepresearch (parallel recon + competing hypotheses + evidence weighting + one-page memo with kill criteria, for any non-trivial decision).",
+      "description": "Nine skills that turn Claude from a fluent chatbot into a senior engineer. Three deep skills (deepbuild, deepresearch, deeplearn) for staged recon and compounding learning; four tradecraft reflexes (parallel-default, recon-floor, reality-check, self-grade) that fire on every turn; two field manuals (driving-unknown-uis, building-in-an-unfamiliar-platform) for working in systems you've never seen.",
       "author": {
         "name": "Cory Middleton"
       },

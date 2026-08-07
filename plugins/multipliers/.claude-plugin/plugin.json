@@ -1,7 +1,7 @@
 {
   "name": "multipliers",
-  "description": "Two skills that force senior-engineer discipline on Claude: deepbuild for non-trivial implementation, deepresearch for non-trivial decisions.",
-  "version": "1.0.0",
+  "description": "Nine skills that force senior-engineer discipline on Claude: deepbuild and deepresearch for non-trivial work, deeplearn to compound the learnings, four always-on tradecraft reflexes, and two field manuals for unfamiliar systems.",
+  "version": "2.0.0",
   "author": {
     "name": "Cory Middleton"
   },
@@ -14,6 +14,9 @@
     "deep-build",
     "discipline",
     "workflows",
-    "senior-engineer"
+    "senior-engineer",
+    "browser-automation",
+    "failure-library",
+    "verification"
   ]
 }
